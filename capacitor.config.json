@@ -1,0 +1,8 @@
+{
+  "appId": "com.personalcfo.app",
+  "appName": "Personal CFO",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

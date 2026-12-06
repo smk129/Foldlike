@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal CFO — Leakproof · Fold · INDmoney</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bricolage+Grotesque:wght@400;600;700&family=Comfortaa:wght@400;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Fira+Code:wght@400;500;600&family=Fraunces:wght@400;600;700&family=Fredoka:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&family=Lora:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Righteous&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@500;600;700&family=Unbounded:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --app-font: 'Geist';
+      --bg-canvas: #07090C;
+      --bg-gradient: radial-gradient(circle at 15% 10%, rgba(163,230,53,0.12), transparent 45%), radial-gradient(circle at 85% 25%, rgba(79,70,229,0.16), transparent 50%);
+      --fg-primary: #F8FAFC;
+      --glass-a: rgba(255, 255, 255, 0.075);
+      --glass-b: rgba(255, 255, 255, 0.025);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --accent-lime: #A3E635;
+    }
+    body, button, input, select, textarea {
+      font-family: var(--app-font), -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background-color: var(--bg-canvas);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--fg-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .mono {
+      font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .glass {
+      background: linear-gradient(135deg, var(--glass-a) 0%, var(--glass-b) 100%);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.16), 0 14px 36px -12px rgba(0,0,0,0.65);
+    }
+    .glass-subtle {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn-lime {
+      background-color: var(--accent-lime);
+      color: #090B0D;
+      font-weight: 700;
+    }
+    .btn-lime:hover { filter: brightness(1.06); }
+    .glass-active-pill {
+      background-color: var(--accent-lime);
+      color: #090B0D !important;
+      font-weight: 700;
+    }
+    .glass-active-pill span { color: #090B0D !important; }
+    .card-hdfc { background: linear-gradient(135deg, rgba(30,41,59,0.9) 0%, rgba(15,23,42,0.95) 55%, rgba(146,64,14,0.8) 100%); }
+    .card-slice { background: linear-gradient(135deg, rgba(88,28,135,0.9) 0%, rgba(109,40,217,0.85) 55%, rgba(219,39,119,0.8) 100%); }
+    .card-icici { background: linear-gradient(135deg, rgba(24,24,27,0.95) 0%, rgba(39,39,42,0.9) 60%, rgba(180,83,9,0.8) 100%); }
+
+    html[data-mode="light"] body { color: #0F172A; }
+    html[data-mode="light"] .text-white { color: #0F172A !important; }
+    html[data-mode="light"] .text-white\/50, html[data-mode="light"] .text-white\/45, html[data-mode="light"] .text-white\/55, html[data-mode="light"] .text-white\/60, html[data-mode="light"] .text-white\/70 { color: #475569 !important; }
+    html[data-mode="light"] header { background-color: rgba(248, 250, 252, 0.88) !important; border-color: rgba(15, 23, 42, 0.08) !important; }
+    html[data-mode="light"] .glass { background: linear-gradient(135deg, rgba(255,255,255,0.84) 0%, rgba(255,255,255,0.62) 100%); border-color: rgba(15,23,42,0.1); box-shadow: 0 10px 28px -10px rgba(15,23,42,0.12); }
+    html[data-mode="light"] .glass-subtle { background: rgba(255,255,255,0.7); border-color: rgba(15,23,42,0.1); }
+    html[data-mode="light"] .divide-white\/10 > :not([hidden]) ~ :not([hidden]), html[data-mode="light"] .border-white\/10 { border-color: rgba(15,23,42,0.08) !important; }
+    html[data-mode="light"] input, html[data-mode="light"] select, html[data-mode="light"] textarea { background-color: rgba(255,255,255,0.9) !important; color: #0F172A !important; border-color: rgba(15,23,42,0.15) !important; }
+    html[data-privacy="1"] .mono { filter: blur(6px); user-select: none; }
+
+    button { transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s ease; will-change: transform; }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    @keyframes tabEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-animate { animation: tabEnter 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; will-change: transform, opacity; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 pt-3 pb-2.5 px-4 sm:px-6 bg-[#07090C]/90 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-5xl mx-auto glass rounded-full px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-[#A3E635] text-[#090B0D] flex items-center justify-center shadow-sm">
+          <i data-lucide="droplet" class="w-4 h-4 stroke-[2.5]"></i>
+        </div>
+        <div class="leading-none">
+          <span class="font-bold text-white tracking-tight text-sm sm:text-base">Personal CFO</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-medium text-white/50">Surya · Chennai</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-one-click-sync" title="Sync Mails & Messages" class="glass-subtle h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold text-[#A3E635] hover:bg-white/10">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button id="btn-open-notifs" title="Notifications & Alerts" class="relative glass-subtle w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-white/10">
+          <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+          <span id="notif-badge" class="hidden absolute -top-1 -right-1 px-1.5 min-w-[16px] h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold mono flex items-center justify-center">0</span>
+        </button>
+        <button id="btn-toggle-privacy" title="Privacy Mode" class="glass-subtle w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-white/10">
+          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="btn-open-theme" title="15 Themes & 20 Fonts" class="glass-subtle px-3 h-8 rounded-full inline-flex items-center gap-1.5 text-xs font-medium hover:bg-white/10">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Theme</span>
+        </button>
+        <button id="btn-open-add-tx" class="btn-lime h-8 px-3.5 rounded-full inline-flex items-center gap-1 text-xs">
+          <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span>Add</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5">
+
+    <!-- TAB 1: TODAY (LEAKPROOF DAILY LIMIT + 1-TAP SALARY SPLIT + QUICK LOG) -->
+    <section id="view-today" class="space-y-5 tab-animate">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-white tracking-tight">Good afternoon, Surya</h1>
+          <p class="text-xs text-white/50 mt-0.5">Stop the leak · Pay yourself first</p>
+        </div>
+        <button id="btn-open-split-modal" class="glass-subtle hover:bg-white/10 px-3 py-1.5 rounded-full text-xs font-semibold text-[#A3E635]">
+          Payday Split
+        </button>
+      </div>
+
+      <!-- Daily Safe-to-Spend Ring -->
+      <div class="glass rounded-3xl p-5 flex items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-white/55">Safe to spend today</div>
+          <div id="today-left" class="text-3xl font-extrabold text-white mono">₹0</div>
+          <div class="text-xs text-white/50">
+            Daily limit <span id="today-limit" class="text-[#A3E635] font-semibold mono">₹0</span> · <span id="today-receivables" class="text-emerald-300 font-semibold mono">₹0 owed</span>
+          </div>
+        </div>
+        <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+          <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7"></circle>
+            <circle id="today-ring" cx="40" cy="40" r="32" fill="none" stroke="#A3E635" stroke-width="7" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="0"></circle>
+          </svg>
+          <span id="today-pct" class="absolute text-xs font-bold text-white mono">100%</span>
+        </div>
+      </div>
+
+      <!-- Salary Buckets Strip (Green / Orange / Blue) -->
+      <div class="glass rounded-3xl p-4 grid grid-cols-3 gap-3">
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-[11px] font-semibold"><span class="text-emerald-300">Savings</span><span id="bkt-sav" class="mono text-white">₹0</span></div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden"><div id="bar-sav" class="h-full bg-emerald-400 rounded-full" style="width:20%"></div></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-[11px] font-semibold"><span class="text-amber-300">Bills</span><span id="bkt-bil" class="mono text-white">₹0</span></div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden"><div id="bar-bil" class="h-full bg-amber-400 rounded-full" style="width:40%"></div></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-[11px] font-semibold"><span class="text-sky-300">To Spend</span><span id="bkt-spd" class="mono text-white">₹0</span></div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden"><div id="bar-spd" class="h-full bg-sky-400 rounded-full" style="width:40%"></div></div>
+        </div>
+      </div>
+
+      <!-- 1-Tap Quick Leak Loggers -->
+      <div class="flex flex-wrap gap-2">
+        <button data-qname="Chaya" data-qcat="Dining" data-qamt="20" class="quick-leak glass-subtle hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold text-white">☕ Chaya <span class="text-[#A3E635] mono ml-1">₹20</span></button>
+        <button data-qname="FoodBook (Ford GTBC)" data-qcat="Dining" data-qamt="165" class="quick-leak glass-subtle hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold text-white">🍱 FoodBook <span class="text-[#A3E635] mono ml-1">₹165</span></button>
+        <button data-qname="Auto / Metro" data-qcat="Transport" data-qamt="80" class="quick-leak glass-subtle hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold text-white">🛺 Auto <span class="text-[#A3E635] mono ml-1">₹80</span></button>
+        <button data-qname="Snacks" data-qcat="Dining" data-qamt="50" class="quick-leak glass-subtle hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold text-white">🥐 Snacks <span class="text-[#A3E635] mono ml-1">₹50</span></button>
+      </div>
+
+      <!-- Today's Feed -->
+      <div class="glass rounded-3xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+          <span class="text-sm font-semibold text-white">Recent Transfers</span>
+          <span id="today-spent" class="text-xs text-white/55 mono">Net Spend ₹0</span>
+        </div>
+        <div id="today-list" class="divide-y divide-white/10"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEDGER & GROUP SPLITS (FOLD + SLICE + SMS + EMAIL) -->
+    <section id="view-ledger" class="hidden space-y-5 tab-animate">
+      <div class="glass rounded-3xl grid grid-cols-3 divide-x divide-white/10">
+        <div class="p-4">
+          <div class="text-[11px] text-white/50 uppercase">Net Spend</div>
+          <div id="kpi-net-spend" class="mt-1 text-xl font-bold text-white mono">₹0</div>
+        </div>
+        <div class="p-4">
+          <div class="text-[11px] text-white/50 uppercase">Receivables</div>
+          <div id="kpi-receivables" class="mt-1 text-xl font-bold text-emerald-300 mono">₹0</div>
+        </div>
+        <div class="p-4">
+          <div class="text-[11px] text-white/50 uppercase">Needs Tag</div>
+          <div id="kpi-pending" class="mt-1 text-xl font-bold text-amber-300 mono">0</div>
+        </div>
+      </div>
+
+      <!-- Filter & Search -->
+      <div class="glass rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap gap-1.5">
+          <button data-scope="ALL" class="scope-filter px-3 py-1 rounded-full text-xs font-semibold glass-active-pill">All</button>
+          <button data-scope="PENDING" class="scope-filter px-3 py-1 rounded-full text-xs font-medium bg-amber-400/15 text-amber-200 border border-amber-300/25">Needs Tag</button>
+          <button data-scope="SINGLE" class="scope-filter px-3 py-1 rounded-full text-xs font-medium glass-subtle text-white/75">Single</button>
+          <button data-scope="GROUP" class="scope-filter px-3 py-1 rounded-full text-xs font-medium glass-subtle text-white/75">Group</button>
+          <button data-scope="SELF_TRANSFER" class="scope-filter px-3 py-1 rounded-full text-xs font-medium glass-subtle text-white/75">Self</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="tx-search" type="text" placeholder="Search..." class="w-full sm:w-40 px-3 py-1 text-xs border border-white/15 rounded-full bg-black/30 text-white placeholder-white/40" />
+          <select id="source-filter" class="text-xs bg-black/30 border border-white/15 rounded-full px-2.5 py-1 text-white/85">
+            <option value="ALL" class="bg-slate-900">All Rails</option>
+            <option value="Slice" class="bg-slate-900">Slice</option>
+            <option value="SMS" class="bg-slate-900">SMS</option>
+            <option value="Email" class="bg-slate-900">Email</option>
+            <option value="AA" class="bg-slate-900">AA</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-white">Unified Ledger</h2>
+            <span id="tx-count-label" class="text-xs text-white/50 mono">0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-who-owes" class="text-[11px] font-medium px-2.5 py-1 rounded-full glass-subtle text-emerald-300">Who Owes You</button>
+            <button id="btn-export-csv" class="text-[11px] font-medium px-2.5 py-1 rounded-full glass-subtle text-white/80">Export CSV</button>
+          </div>
+        </div>
+        <div id="who-owes-drawer" class="hidden px-5 py-3 bg-emerald-500/5 border-b border-white/10 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+        <div id="transaction-list" class="divide-y divide-white/10"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CREDIT CARDS & BILL ALERTS -->
+    <section id="view-cards" class="hidden space-y-5 tab-animate">
+      <div class="glass rounded-3xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+        <div class="p-4"><div class="text-[11px] text-white/50 uppercase">Billed Due</div><div id="cc-total-billed" class="mt-1 text-xl font-bold text-white mono">₹0</div></div>
+        <div class="p-4"><div class="text-[11px] text-white/50 uppercase">Unbilled</div><div id="cc-total-unbilled" class="mt-1 text-xl font-bold text-indigo-300 mono">₹0</div></div>
+        <div class="p-4"><div class="text-[11px] text-white/50 uppercase">Utilization</div><div id="cc-utilization" class="mt-1 text-xl font-bold text-white mono">0%</div></div>
+        <div class="p-4"><div class="text-[11px] text-white/50 uppercase">Cash Cover</div><div id="cc-coverage" class="mt-1 text-xl font-bold text-emerald-300 mono">0x</div></div>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white">Credit Cards</h2>
+        <button id="btn-open-card-modal" class="btn-lime text-xs px-3.5 py-1.5 rounded-full">+ Add Card</button>
+      </div>
+      <div id="credit-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <!-- Leakproof Bill Alerts -->
+      <div class="glass rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-white">Bill Alerts</h3>
+          <button id="btn-open-bill-modal" class="glass-subtle text-xs font-semibold text-[#A3E635] px-3 py-1 rounded-full">+ Add Bill</button>
+        </div>
+        <div id="bills-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: NET WORTH + GOALS + ADVISOR -->
+    <section id="view-worth" class="hidden space-y-5 tab-animate">
+      <div class="glass rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-white/55 uppercase">Net Worth</span>
+            <span class="text-[11px] mono px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-300/25">XIRR 14.8%</span>
+            <span id="nw-runway-pill" class="text-[11px] mono px-2 py-0.5 rounded-full bg-white/10 text-[#A3E635]">Runway 5.3 mo</span>
+          </div>
+          <div id="nw-total" class="mt-1.5 text-3xl font-bold text-white mono">₹0</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-black/30 border border-white/10 p-1 rounded-full">
+            <button id="nw-mode-personal" class="px-3 py-1 rounded-full text-xs font-medium glass-active-pill">Personal</button>
+            <button id="nw-mode-family" class="px-3 py-1 rounded-full text-xs font-medium text-white/65">Family</button>
+          </div>
+          <button id="btn-add-asset" class="btn-lime px-3.5 py-1.5 rounded-full text-xs">+ Asset / Loan</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass rounded-3xl p-5">
+          <h3 class="text-sm font-semibold text-white mb-3">Net Worth vs. Nifty 50</h3>
+          <div class="relative h-52"><canvas id="chart-nw-trend"></canvas></div>
+        </div>
+        <div class="glass rounded-3xl p-5">
+          <h3 class="text-sm font-semibold text-white mb-3">Asset Mix (CAS + AA + EPFO)</h3>
+          <div class="relative h-52"><canvas id="chart-asset-mix"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Leakproof Goals + 1-Year Projection -->
+      <div class="glass rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Savings Goals</h3>
+            <div id="goal-projection" class="text-xs text-white/60 mt-0.5"></div>
+          </div>
+          <button id="btn-open-goal-modal" class="glass-subtle text-xs font-semibold text-[#A3E635] px-3 py-1 rounded-full">+ Goal</button>
+        </div>
+        <div id="goals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass rounded-3xl p-5">
+          <div class="flex justify-between pb-2.5 border-b border-white/10"><h3 class="text-sm font-semibold text-white">Assets</h3><span id="nw-assets-total" class="text-sm mono font-semibold text-emerald-300">₹0</span></div>
+          <div id="nw-assets-list" class="divide-y divide-white/10 mt-1"></div>
+        </div>
+        <div class="glass rounded-3xl p-5">
+          <div class="flex justify-between pb-2.5 border-b border-white/10"><h3 class="text-sm font-semibold text-white">Liabilities</h3><span id="nw-liabilities-total" class="text-sm mono font-semibold text-rose-300">₹0</span></div>
+          <div id="nw-liabilities-list" class="divide-y divide-white/10 mt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SYNC & INTEGRATIONS -->
+    <section id="view-sync" class="hidden space-y-5 tab-animate">
+      <!-- 1-Click Sync All (Mails + Messages + Dedup) -->
+      <div class="glass rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[#A3E635]/30">
+        <div>
+          <h2 class="text-sm font-bold text-white">1-Click Sync: Mails &amp; Messages</h2>
+          <p id="one-sync-summary" class="text-xs text-white/55 mt-0.5">Reads Gmail statements, merchant bills &amp; SMS alerts with automatic deduplication</p>
+        </div>
+        <button id="btn-sync-all-hub" class="btn-lime px-4 py-2.5 rounded-full text-xs inline-flex items-center gap-2 shrink-0">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Sync Mails &amp; SMS Now</span>
+        </button>
+      </div>
+
+      <!-- Live Integration Connectors Status -->
+      <div class="glass rounded-3xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Connected Channels</h2>
+            <p class="text-xs text-white/50">AA · Slice · On-Device SMS · Gmail OAuth</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-enable-push" class="glass-subtle hover:bg-white/10 text-[#A3E635] text-xs font-semibold px-3 py-1.5 rounded-full">Enable Alerts</button>
+            <button id="btn-test-notif" class="glass-subtle hover:bg-white/10 text-white text-xs font-medium px-3 py-1.5 rounded-full">Test Alert</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <button id="conn-aa" class="conn-toggle glass-subtle p-3 rounded-2xl text-left space-y-1 hover:bg-white/10">
+            <div class="flex items-center justify-between"><span class="font-semibold text-white">RBI AA</span><span id="dot-aa" class="w-2 h-2 rounded-full bg-emerald-400"></span></div>
+            <div class="text-[11px] text-white/50">HDFC · Slice SFB</div>
+          </button>
+          <button id="conn-slice" class="conn-toggle glass-subtle p-3 rounded-2xl text-left space-y-1 hover:bg-white/10">
+            <div class="flex items-center justify-between"><span class="font-semibold text-white">Slice</span><span id="dot-slice" class="w-2 h-2 rounded-full bg-emerald-400"></span></div>
+            <div class="text-[11px] text-white/50">UPI · Card · Borrow</div>
+          </button>
+          <button id="conn-sms" class="conn-toggle glass-subtle p-3 rounded-2xl text-left space-y-1 hover:bg-white/10">
+            <div class="flex items-center justify-between"><span class="font-semibold text-white">SMS</span><span id="dot-sms" class="w-2 h-2 rounded-full bg-emerald-400"></span></div>
+            <div class="text-[11px] text-white/50">On-Device · No OTP</div>
+          </button>
+          <button id="conn-gmail" class="conn-toggle glass-subtle p-3 rounded-2xl text-left space-y-1 hover:bg-white/10">
+            <div class="flex items-center justify-between"><span class="font-semibold text-white">Gmail</span><span id="dot-gmail" class="w-2 h-2 rounded-full bg-emerald-400"></span></div>
+            <div class="text-[11px] text-white/50">CC PDFs · CAS</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">Auto-Discover Credit Cards (Gmail)</h3>
+            <button id="btn-scan-gmail-cards" class="btn-lime text-xs px-3 py-1.5 rounded-full">Scan Gmail</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="raw-cc-stmt" type="text" placeholder="HDFC Regalia **4821 Due Rs 14200 Limit Rs 300000" class="flex-1 min-w-0 border border-white/15 bg-black/35 text-white rounded-full px-3 py-1.5 text-xs mono" />
+            <button id="btn-parse-cc-stmt" class="glass-subtle text-white text-xs px-3 py-1.5 rounded-full">Extract</button>
+          </div>
+          <div id="cc-discover-log" class="text-xs text-white/60"></div>
+        </div>
+
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-white">Import Split Balances</h3>
+          <div class="flex flex-wrap gap-2">
+            <label class="btn-lime text-xs px-3.5 py-1.5 rounded-full cursor-pointer">
+              <span>Splitwise CSV/JSON</span>
+              <input id="input-import-splitwise" type="file" accept=".csv,.json" class="hidden" />
+            </label>
+            <button id="btn-scan-split-history" class="glass-subtle text-indigo-300 text-xs px-3.5 py-1.5 rounded-full">Scan History</button>
+          </div>
+          <div id="split-scan-results" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Twice-Daily Reconciliation -->
+      <div class="glass rounded-3xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Twice-Daily Bank &amp; Card Reconciliation</h3>
+            <p class="text-xs text-white/50">Checks 2x daily &amp; alerts on missing transactions</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="sync-time-1" type="time" value="09:00" class="border border-white/15 bg-black/35 text-white rounded-full px-2.5 py-1 text-xs mono" />
+            <input id="sync-time-2" type="time" value="21:00" class="border border-white/15 bg-black/35 text-white rounded-full px-2.5 py-1 text-xs mono" />
+            <button id="btn-run-reconcile" class="btn-lime text-xs px-3 py-1.5 rounded-full">Reconcile Now</button>
+          </div>
+        </div>
+        <div id="reconcile-status" class="hidden glass-subtle p-3 rounded-2xl text-xs space-y-1.5"></div>
+      </div>
+
+      <!-- On-Device SMS Parser (with Deduplication) + Backup -->
+      <div class="glass rounded-3xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-white">On-Device SMS Parser &amp; Dedup</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-sms-sample="slice" class="sms-sample glass-subtle text-purple-300 text-[11px] px-2.5 py-1 rounded-full">Slice UPI</button>
+            <button type="button" data-sms-sample="hdfc" class="sms-sample glass-subtle text-sky-300 text-[11px] px-2.5 py-1 rounded-full">HDFC Card</button>
+            <button type="button" data-sms-sample="otp" class="sms-sample glass-subtle text-white/70 text-[11px] px-2.5 py-1 rounded-full">OTP Test</button>
+            <label class="glass-subtle text-[11px] px-2.5 py-1 rounded-full cursor-pointer">Import CSV<input id="input-import-csv" type="file" accept=".csv" class="hidden" /></label>
+            <button id="btn-backup-json" class="glass-subtle text-emerald-300 text-[11px] px-2.5 py-1 rounded-full">Backup JSON</button>
+            <button id="btn-reset-demo" class="bg-rose-500/15 text-rose-300 border border-rose-400/25 text-[11px] px-2.5 py-1 rounded-full">Reset</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-2">
+            <textarea id="raw-sms-input" rows="2" class="w-full text-xs mono border border-white/15 rounded-2xl p-3 bg-black/35 text-white">Rs. 1,850.00 debited from a/c **9104 via Slice UPI to Zomato on 06-12-26.</textarea>
+            <button id="btn-parse-sms" class="btn-lime w-full py-2 rounded-full text-xs">Parse SMS (Auto-Dedup)</button>
+          </div>
+          <div id="parsed-sms-output" class="bg-black/40 border border-white/10 text-emerald-300 mono text-xs p-3 rounded-2xl overflow-x-auto">OTPs are dropped in memory. Duplicate SMS/AA alerts merge cleanly.</div>
+        </div>
+      </div>
+    </section>
+    </main>
+
+  <!-- Bottom 5-Tab Navigation Bar -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-lg z-40 glass rounded-full p-1.5 grid grid-cols-5 gap-1 shadow-2xl" aria-label="Bottom Navigation">
+    <button data-tab="today" class="nav-tab flex flex-col items-center justify-center py-2 px-1 rounded-full text-[10px] sm:text-[11px] glass-active-pill">
+      <i data-lucide="gauge" class="w-4 h-4 mb-0.5"></i><span>Today</span>
+    </button>
+    <button data-tab="ledger" class="nav-tab relative flex flex-col items-center justify-center py-2 px-1 rounded-full text-[10px] sm:text-[11px] font-medium text-white/65 hover:text-white">
+      <i data-lucide="arrow-left-right" class="w-4 h-4 mb-0.5"></i><span>Ledger</span>
+      <span id="nav-pending-badge" class="absolute top-1 right-2 px-1.5 rounded-full text-[9px] mono bg-amber-400 text-slate-950 font-bold">1</span>
+    </button>
+    <button data-tab="cards" class="nav-tab flex flex-col items-center justify-center py-2 px-1 rounded-full text-[10px] sm:text-[11px] font-medium text-white/65 hover:text-white">
+      <i data-lucide="credit-card" class="w-4 h-4 mb-0.5"></i><span>Cards</span>
+    </button>
+    <button data-tab="worth" class="nav-tab flex flex-col items-center justify-center py-2 px-1 rounded-full text-[10px] sm:text-[11px] font-medium text-white/65 hover:text-white">
+      <i data-lucide="trending-up" class="w-4 h-4 mb-0.5"></i><span>Worth</span>
+    </button>
+    <button data-tab="sync" class="nav-tab flex flex-col items-center justify-center py-2 px-1 rounded-full text-[10px] sm:text-[11px] font-medium text-white/65 hover:text-white">
+      <i data-lucide="radar" class="w-4 h-4 mb-0.5"></i><span>Sync</span>
+    </button>
+  </nav>
+
+  <!-- ADD / TAG TRANSFER MODAL -->
+  <div id="tx-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="tx-modal-title" class="text-base font-bold text-white">Log &amp; Tag Transfer</h3>
+        <button data-close-modal="tx-modal" class="text-white/50 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="tx-form" class="space-y-3">
+        <input type="hidden" id="form-tx-id" value="" />
+        <div id="form-new-fields" class="space-y-3">
+          <input id="form-merchant" type="text" placeholder="Merchant (e.g. Vettri Theatres)" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm" required />
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="form-amount" type="number" min="1" step="1" placeholder="Amount (₹)" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm mono" required />
+            <select id="form-source" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm">
+              <option value="Slice" class="bg-slate-900">Slice UPI</option>
+              <option value="SMS" class="bg-slate-900">SMS Alert</option>
+              <option value="Email" class="bg-slate-900">Email PDF</option>
+              <option value="AA" class="bg-slate-900">AA Bank</option>
+            </select>
+          </div>
+        </div>
+        <div id="form-existing-summary" class="hidden glass-subtle rounded-2xl p-3 text-xs text-white/80"></div>
+        <select id="form-category" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm">
+          <option value="Dining" class="bg-slate-900">Dining</option>
+          <option value="Entertainment" class="bg-slate-900">Entertainment</option>
+          <option value="Transport" class="bg-slate-900">Transport</option>
+          <option value="Groceries" class="bg-slate-900">Groceries</option>
+          <option value="Utilities" class="bg-slate-900">Utilities</option>
+          <option value="Investment" class="bg-slate-900">Investment</option>
+          <option value="Transfer" class="bg-slate-900">Transfer</option>
+        </select>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-pick-scope="SINGLE" class="pick-scope-btn py-2 rounded-full text-xs glass-active-pill">Single</button>
+          <button type="button" data-pick-scope="GROUP" class="pick-scope-btn py-2 rounded-full text-xs glass-subtle text-white/75">Group</button>
+          <button type="button" data-pick-scope="SELF_TRANSFER" class="pick-scope-btn py-2 rounded-full text-xs glass-subtle text-white/75">Self</button>
+        </div>
+        <div id="group-split-fields" class="hidden grid grid-cols-2 gap-2.5">
+          <input id="form-your-share" type="number" min="0" step="1" placeholder="Your Share (₹)" class="border border-white/15 bg-black/35 text-white rounded-xl px-3 py-1.5 text-sm mono" />
+          <input id="form-friends" type="text" placeholder="Friends" class="border border-white/15 bg-black/35 text-white rounded-xl px-3 py-1.5 text-sm" />
+        </div>
+        <button type="submit" class="btn-lime w-full py-2.5 rounded-full text-sm">Save Transfer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAYDAY SALARY SPLIT MODAL -->
+  <div id="split-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Payday! Split your salary first</h3>
+        <button data-close-modal="split-modal" class="text-white/50 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="split-form" class="space-y-3">
+        <div>
+          <label class="text-xs text-white/60 block mb-1">Salary Received (₹)</label>
+          <input id="sal-input" type="number" min="1000" step="500" value="50000" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm mono" required />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs text-white/60 block mb-1">Savings %</label>
+            <input id="sal-sav" type="number" min="0" max="80" value="30" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm mono" />
+          </div>
+          <div>
+            <label class="text-xs text-white/60 block mb-1">Bills %</label>
+            <input id="sal-bil" type="number" min="0" max="80" value="40" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm mono" />
+          </div>
+        </div>
+        <button type="submit" class="btn-lime w-full py-2.5 rounded-full text-sm">Split in one tap</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD CARD / BILL / GOAL / ASSET MODALS -->
+  <div id="card-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-white">Add Credit Card</h3><button data-close-modal="card-modal" class="text-white/50 p-1"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="card-form" class="space-y-3">
+        <input id="c-name" type="text" placeholder="Card Name" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm" required />
+        <div class="grid grid-cols-2 gap-2"><input id="c-last4" type="text" maxlength="4" placeholder="Last 4" class="border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm mono" required /><input id="c-limit" type="number" placeholder="Limit (₹)" class="border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm mono" required /></div>
+        <div class="grid grid-cols-2 gap-2"><input id="c-billed" type="number" value="0" placeholder="Billed Due" class="border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm mono" /><input id="c-due" type="text" placeholder="Due Date" class="border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm" /></div>
+        <button type="submit" class="btn-lime w-full py-2.5 rounded-full text-sm">Save Card</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="bill-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-white">Add Bill Alert</h3><button data-close-modal="bill-modal" class="text-white/50 p-1"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="bill-form" class="space-y-3">
+        <input id="b-name" type="text" placeholder="Bill Name (e.g. Rent)" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm" required />
+        <div class="grid grid-cols-2 gap-2"><input id="b-amt" type="number" placeholder="Amount (₹)" class="border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm mono" required /><input id="b-due" type="text" placeholder="Due 10 Dec" class="border border-white/15 bg-black/35 text-white rounded-2xl px-3 py-2 text-sm" required /></div>
+        <button type="submit" class="btn-lime w-full py-2.5 rounded-full text-sm">Save Bill</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="goal-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-white">New Goal</h3><button data-close-modal="goal-modal" class="text-white/50 p-1"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="goal-form" class="space-y-3">
+        <input id="g-name" type="text" placeholder="Goal Name" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm" required />
+        <input id="g-target" type="number" placeholder="Target (₹)" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm mono" required />
+        <button type="submit" class="btn-lime w-full py-2.5 rounded-full text-sm">Create Goal</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="asset-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-white">Add Asset or Loan</h3><button data-close-modal="asset-modal" class="text-white/50 p-1"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="asset-form" class="space-y-3">
+        <select id="a-type" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm"><option value="asset" class="bg-slate-900">Asset</option><option value="liability" class="bg-slate-900">Liability</option></select>
+        <input id="a-name" type="text" placeholder="Name" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm" required />
+        <input id="a-val" type="number" placeholder="Value (₹)" class="w-full border border-white/15 bg-black/35 text-white rounded-2xl px-3.5 py-2 text-sm mono" required />
+        <button type="submit" class="btn-lime w-full py-2.5 rounded-full text-sm">Update Net Worth</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS CENTER MODAL -->
+  <div id="notif-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 max-h-[80vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Notifications &amp; Alerts</h3>
+          <p class="text-xs text-white/50">Daily limit · Bills · Reconciliation · Splits</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-notifs" class="text-[11px] text-white/60 hover:text-white px-2 py-1 rounded-full glass-subtle">Clear</button>
+          <button data-close-modal="notif-modal" class="text-white/50 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div id="notif-list" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- THEME & FONT STUDIO MODAL -->
+  <div id="theme-modal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <div><h3 class="text-base font-bold text-white">Appearance Studio</h3><p class="text-xs text-white/50">15 themes &amp; 20 fonts</p></div>
+        <button data-close-modal="theme-modal" class="text-white/50 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div><div class="text-xs text-white/55 uppercase mb-2">15 Themes</div><div id="theme-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div>
+      <div><div class="text-xs text-white/55 uppercase mb-2">20 Fonts</div><div id="font-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden glass text-white text-xs font-medium px-4 py-2.5 rounded-full whitespace-nowrap flex items-center gap-3"></div>
+
+<script>
+(function () {
+  const fmt = (n) => (n < 0 ? '-₹' : '₹') + Math.abs(Math.round(n)).toLocaleString('en-IN');
+
+  const state = {
+    activeTab: 'today',
+    scopeFilter: 'ALL',
+    sourceFilter: 'ALL',
+    searchQuery: '',
+    nwMode: 'personal',
+    modalScope: 'SINGLE',
+    salary: 50000,
+    pctSavings: 30,
+    pctBills: 40,
+    daysLeft: 25,
+    transactions: [
+      { id: 'tx-1', merchant: 'PVR: Palazzo IMAX', category: 'Entertainment', date: '06 Dec', account: 'HDFC ••4821', sources: ['SMS', 'Email'], amount: 1180, scope: 'GROUP', yourShare: 590, friends: 'Friend', settledAmount: 0 },
+      { id: 'tx-2', merchant: 'FoodBook (Ford GTBC)', category: 'Dining', date: '06 Dec', account: 'Slice UPI ••9104', sources: ['Slice', 'SMS'], amount: 165, scope: 'SINGLE', yourShare: 165, friends: '', settledAmount: 0 },
+      { id: 'tx-3', merchant: 'Vettri Theatres', category: 'Entertainment', date: '05 Dec', account: 'Slice UPI ••9104', sources: ['Slice', 'Email'], amount: 960, scope: 'PENDING', yourShare: 960, friends: '', settledAmount: 0 },
+      { id: 'tx-4', merchant: 'Nifty 50 Index SIP', category: 'Investment', date: '01 Dec', account: 'HDFC ••1102', sources: ['AA'], amount: 15000, scope: 'SELF_TRANSFER', yourShare: 0, friends: '', settledAmount: 0 }
+    ],
+    cards: [
+      { id: 'cc-1', name: 'Slice Credit Card', last4: '7740', styleClass: 'card-slice', limit: 80000, billedDue: 8400, unbilled: 1100, dueDate: '03 Dec', paid: false },
+      { id: 'cc-2', name: 'HDFC Regalia Gold', last4: '4821', styleClass: 'card-hdfc', limit: 300000, billedDue: 14200, unbilled: 1180, dueDate: '05 Dec', paid: false }
+    ],
+    bills: [
+      { id: 'b1', name: 'Rent', amount: 8500, due: 'Due in 2 days', paid: false },
+      { id: 'b2', name: 'Slice Borrow EMI', amount: 3000, due: 'Due 07 Dec', paid: false }
+    ],
+    goals: [
+      { id: 'g1', name: 'Madurai Plot No. 50', target: 500000, saved: 165000 },
+      { id: 'g2', name: 'Emergency Fund', target: 250000, saved: 185000 }
+    ],
+    assetsPersonal: [
+      { name: 'Slice SFB + HDFC Savings', value: 185000 },
+      { name: 'Mutual Funds & Stocks (CAS)', value: 420000 },
+      { name: 'EPFO + NPS', value: 160000 }
+    ],
+    assetsFamily: [
+      { name: 'Family FD + PPF', value: 450000 }
+    ],
+    liabilities: [
+      { name: 'Slice Borrow', value: 12000 }
+    ]
+  };
+
+  let nwTrendChart = null;
+  let assetMixChart = null;
+  let lastDeleted = null;
+
+  function save() {
+    try { localStorage.setItem('personal_cfo_merged_v1', JSON.stringify(state)); } catch (_) {}
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem('personal_cfo_merged_v1');
+      if (!raw) return;
+      Object.assign(state, JSON.parse(raw));
+    } catch (_) {}
+  }
+
+  function showToast(msg, undoFn = null) {
+    const el = document.getElementById('toast');
+    el.innerHTML = `<span>${msg}</span>` + (undoFn ? `<button id="toast-undo" class="px-2 py-0.5 rounded-full btn-lime text-[10px]">Undo</button>` : '');
+    el.classList.remove('hidden');
+    if (undoFn) document.getElementById('toast-undo').addEventListener('click', () => { undoFn(); el.classList.add('hidden'); });
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function getSavedUpi() { try { return localStorage.getItem('personal_cfo_upi') || ''; } catch (_) { return ''; } }
+
+  function receivables() {
+    return state.transactions.reduce((s, t) => t.scope === 'GROUP' ? s + Math.max(0, t.amount - t.yourShare - t.settledAmount) : s, 0);
+  }
+
+  function toggleModal(id, show) {
+    const el = document.getElementById(id);
+    el.classList.toggle('hidden', !show);
+    el.classList.toggle('flex', show);
+  }
+
+  function renderToday() {
+    const pctSpend = Math.max(0, 100 - state.pctSavings - state.pctBills);
+    const sav = Math.round(state.salary * state.pctSavings / 100);
+    const bil = Math.round(state.salary * state.pctBills / 100);
+    const spd = Math.max(0, state.salary - sav - bil);
+
+    document.getElementById('bkt-sav').textContent = fmt(sav);
+    document.getElementById('bkt-bil').textContent = fmt(bil);
+    document.getElementById('bkt-spd').textContent = fmt(spd);
+    document.getElementById('bar-sav').style.width = state.pctSavings + '%';
+    document.getElementById('bar-bil').style.width = state.pctBills + '%';
+    document.getElementById('bar-spd').style.width = pctSpend + '%';
+
+    const dailyLimit = Math.max(100, Math.round(spd / state.daysLeft));
+    const todaySpent = state.transactions.filter(t => t.date === '06 Dec' || t.date === 'Just now').reduce((s, t) => s + (t.scope === 'SELF_TRANSFER' ? 0 : t.yourShare), 0);
+    const left = Math.max(0, dailyLimit - todaySpent);
+    const pct = Math.max(0, Math.min(100, Math.round((left / dailyLimit) * 100)));
+
+    document.getElementById('today-left').textContent = fmt(left);
+    document.getElementById('today-limit').textContent = fmt(dailyLimit);
+    document.getElementById('today-receivables').textContent = `${fmt(receivables())} owed`;
+    document.getElementById('today-spent').textContent = `Today ${fmt(todaySpent)}`;
+    document.getElementById('today-pct').textContent = pct + '%';
+
+    const arc = document.getElementById('today-ring');
+    arc.setAttribute('stroke-dashoffset', (201.06 * (1 - pct / 100)).toFixed(2));
+    arc.setAttribute('stroke', pct <= 20 ? '#FB7185' : '#A3E635');
+
+    const list = document.getElementById('today-list');
+    list.innerHTML = state.transactions.slice(0, 4).map(t => `
+      <div class="px-5 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-sm font-medium text-white truncate">${t.merchant}</div>
+          <div class="text-[11px] text-white/45">${t.date} · ${t.scope === 'GROUP' ? 'Group' : t.scope === 'SELF_TRANSFER' ? 'Self' : 'Single'}</div>
+        </div>
+        <span class="text-sm font-semibold mono ${t.scope === 'SELF_TRANSFER' ? 'text-emerald-300' : 'text-white'}">${fmt(t.scope === 'GROUP' ? t.yourShare : t.amount)}</span>
+      </div>
+    `).join('') || '<div class="p-6 text-center text-xs text-white/50">No transfers yet.</div>';
+  }
+
+  function renderLedger() {
+    const pending = state.transactions.filter(t => t.scope === 'PENDING').length;
+    const netSpend = state.transactions.reduce((s, t) => s + (t.scope === 'SINGLE' ? t.amount : t.scope === 'GROUP' ? t.yourShare : 0), 0);
+    document.getElementById('kpi-net-spend').textContent = fmt(netSpend);
+    document.getElementById('kpi-receivables').textContent = fmt(receivables());
+    document.getElementById('kpi-pending').textContent = String(pending);
+
+    const badge = document.getElementById('nav-pending-badge');
+    badge.textContent = String(pending);
+    badge.classList.toggle('hidden', pending === 0);
+
+    const q = state.searchQuery.toLowerCase();
+    const filtered = state.transactions.filter(t =>
+      (state.scopeFilter === 'ALL' || t.scope === state.scopeFilter) &&
+      (state.sourceFilter === 'ALL' || t.sources.includes(state.sourceFilter)) &&
+      (!q || t.merchant.toLowerCase().includes(q) || t.friends.toLowerCase().includes(q))
+    );
+    document.getElementById('tx-count-label').textContent = String(filtered.length);
+
+    const list = document.getElementById('transaction-list');
+    list.innerHTML = filtered.map(t => {
+      const owed = t.scope === 'GROUP' ? Math.max(0, t.amount - t.yourShare - t.settledAmount) : 0;
+      const scopeCls = t.scope === 'PENDING' ? 'bg-amber-400/15 text-amber-200' : t.scope === 'GROUP' ? 'bg-indigo-400/20 text-indigo-200' : t.scope === 'SELF_TRANSFER' ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/10 text-white/80';
+      return `
+        <div class="p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-white truncate">${t.merchant}</div>
+              <div class="text-[11px] text-white/45">${t.date} · ${t.account}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-semibold text-white mono">${fmt(t.amount)}</div>
+              ${t.scope === 'GROUP' ? `<div class="text-[11px] text-emerald-300 mono">You: ${fmt(t.yourShare)}</div>` : ''}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${scopeCls}">${t.scope}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] glass-subtle text-white/75">${t.sources[0] || 'AA'}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${owed > 0 ? `<button data-act="settle" data-id="${t.id}" class="px-2.5 py-1 rounded-full text-[10px] bg-emerald-400/15 text-emerald-200 font-semibold">Settle ${fmt(owed)}</button>` : ''}
+              <button data-act="edit" data-id="${t.id}" class="px-2.5 py-1 rounded-full text-[10px] glass-subtle text-white/80">Tag</button>
+              <button data-act="del" data-id="${t.id}" class="px-2 py-1 rounded-full text-[10px] text-rose-300">✕</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') || '<div class="p-8 text-center text-xs text-white/50">No transfers found.</div>';
+  }
+
+  function renderCards() {
+    const billed = state.cards.reduce((s, c) => s + (c.paid ? 0 : c.billedDue), 0);
+    const unbilled = state.cards.reduce((s, c) => s + c.unbilled, 0);
+    const limit = state.cards.reduce((s, c) => s + c.limit, 0);
+    const liquid = state.assetsPersonal[0] ? state.assetsPersonal[0].value : 0;
+
+    document.getElementById('cc-total-billed').textContent = fmt(billed);
+    document.getElementById('cc-total-unbilled').textContent = fmt(unbilled);
+    document.getElementById('cc-utilization').textContent = limit ? (((billed + unbilled) / limit) * 100).toFixed(1) + '%' : '0%';
+    document.getElementById('cc-coverage').textContent = billed > 0 ? (liquid / billed).toFixed(1) + 'x' : 'Paid';
+
+    document.getElementById('credit-cards-grid').innerHTML = state.cards.map(c => {
+      const due = c.paid ? 0 : c.billedDue;
+      const pct = Math.min(100, Math.round(((due + c.unbilled) / c.limit) * 100));
+      return `
+        <div class="glass rounded-3xl overflow-hidden flex flex-col justify-between">
+          <div class="${c.styleClass} text-white p-4 h-32 flex flex-col justify-between">
+            <div class="flex justify-between text-sm font-semibold"><span>${c.name}</span><span class="mono text-xs opacity-75">••${c.last4}</span></div>
+            <div class="flex justify-between text-xs opacity-85"><span>Due ${c.dueDate}</span><span class="mono">${pct}% Used</span></div>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="glass-subtle p-2.5 rounded-xl"><div class="text-white/50">Billed</div><div class="mono font-bold text-white">${fmt(due)}</div></div>
+              <div class="glass-subtle p-2.5 rounded-xl"><div class="text-white/50">Unbilled</div><div class="mono font-bold text-indigo-300">${fmt(c.unbilled)}</div></div>
+            </div>
+            <button data-pay-card="${c.id}" ${c.paid ? 'disabled' : ''} class="w-full py-2 rounded-full text-xs ${c.paid ? 'glass-subtle text-emerald-300' : 'btn-lime'}">
+              ${c.paid ? 'Paid ✓' : 'Pay ' + fmt(c.billedDue)}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('') || '<div class="md:col-span-3 glass rounded-3xl p-8 text-center text-xs text-white/50">No cards added.</div>';
+
+    document.getElementById('bills-list').innerHTML = state.bills.map(b => `
+      <div class="glass-subtle p-3 rounded-2xl flex items-center justify-between text-xs">
+        <div><div class="font-semibold text-white">${b.name}</div><div class="text-white/50">${b.paid ? 'Paid' : b.due} · <span class="mono">${fmt(b.amount)}</span></div></div>
+        <button data-toggle-bill="${b.id}" class="px-3 py-1 rounded-full ${b.paid ? 'bg-emerald-400/15 text-emerald-300' : 'btn-lime'} text-[11px]">${b.paid ? 'Paid ✓' : 'Mark Paid'}</button>
+      </div>
+    `).join('');
+  }
+
+  function renderWorth() {
+    const assets = [...state.assetsPersonal, ...(state.nwMode === 'family' ? state.assetsFamily : [])];
+    const rec = receivables();
+    if (rec > 0) assets.push({ name: 'Group Receivables', value: rec });
+    const ccDebt = state.cards.reduce((s, c) => s + (c.paid ? 0 : c.billedDue) + c.unbilled, 0);
+    const liabs = [{ name: 'Credit Cards', value: ccDebt }, ...state.liabilities];
+
+    const totA = assets.reduce((s, a) => s + a.value, 0);
+    const totL = liabs.reduce((s, l) => s + l.value, 0);
+    const nw = totA - totL;
+
+    const liquid = state.assetsPersonal[0] ? state.assetsPersonal[0].value : 0;
+    document.getElementById('nw-runway-pill').textContent = `Runway ${(liquid / 35000).toFixed(1)} mo`;
+    document.getElementById('nw-total').textContent = fmt(nw);
+    document.getElementById('nw-assets-total').textContent = fmt(totA);
+    document.getElementById('nw-liabilities-total').textContent = fmt(totL);
+
+    document.getElementById('nw-assets-list').innerHTML = assets.map(a => `<div class="py-2 flex justify-between text-xs"><span class="text-white">${a.name}</span><span class="mono text-white font-semibold">${fmt(a.value)}</span></div>`).join('');
+    document.getElementById('nw-liabilities-list').innerHTML = liabs.map(l => `<div class="py-2 flex justify-between text-xs"><span class="text-white">${l.name}</span><span class="mono text-rose-300 font-semibold">-${fmt(l.value)}</span></div>`).join('');
+
+    const monthlySav = Math.round(state.salary * state.pctSavings / 100);
+    document.getElementById('goal-projection').innerHTML = `Saved <span class="text-[#A3E635] mono">${fmt(monthlySav)}</span>/mo × 12 = <span class="text-[#A3E635] mono font-bold">${fmt(monthlySav * 12)}</span>/yr`;
+    document.getElementById('goals-list').innerHTML = state.goals.map(g => {
+      const p = Math.min(100, Math.round((g.saved / g.target) * 100));
+      return `
+        <div class="glass-subtle p-3.5 rounded-2xl space-y-2">
+          <div class="flex justify-between items-center text-xs"><span class="font-semibold text-white">${g.name}</span><button data-add-goal="${g.id}" class="px-2.5 py-0.5 rounded-full btn-lime text-[10px]">+ ₹1k</button></div>
+          <div class="text-[11px] text-white/55 mono">${fmt(g.saved)} / ${fmt(g.target)} (${p}%)</div>
+          <div class="w-full h-1.5 bg-black/30 rounded-full overflow-hidden"><div class="h-full bg-[#A3E635] rounded-full" style="width:${p}%"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    const ctx1 = document.getElementById('chart-nw-trend').getContext('2d');
+    if (nwTrendChart) nwTrendChart.destroy();
+    const series = [0.82, 0.86, 0.9, 0.93, 0.97, 1].map(m => Math.round(nw * m));
+    nwTrendChart = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{ label: 'Net Worth', data: series, borderColor: '#A3E635', backgroundColor: 'rgba(163,230,53,0.1)', fill: true, tension: 0.35 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => '₹' + (v / 100000).toFixed(1) + 'L' } } } }
+    });
+
+    const ctx2 = document.getElementById('chart-asset-mix').getContext('2d');
+    if (assetMixChart) assetMixChart.destroy();
+    assetMixChart = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: assets.map(a => a.name.split(' (')[0]),
+        datasets: [{ data: assets.map(a => a.value), backgroundColor: ['#A3E635', '#6366F1', '#38BDF8', '#F59E0B', '#EC4899'], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+  }
+
+  function switchTab(tab) {
+    state.activeTab = tab;
+    ['today', 'ledger', 'cards', 'worth', 'sync'].forEach(t => {
+      const el = document.getElementById('view-' + t);
+      el.classList.toggle('hidden', t !== tab);
+      if (t === tab) { el.classList.remove('tab-animate'); requestAnimationFrame(() => el.classList.add('tab-animate')); }
+    });
+    document.querySelectorAll('.nav-tab').forEach(b => {
+      const a = b.dataset.tab === tab;
+      b.className = a
+        ? 'nav-tab relative flex flex-col items-center justify-center py-2 px-1 rounded-full text-[10px] sm:text-[11px] glass-active-pill'
+        : 'nav-tab relative flex flex-col items-center justify-center py-2 px-1 rounded-full text-[10px] sm:text-[11px] font-medium text-white/65 hover:text-white';
+    });
+    if (tab === 'today') renderToday();
+    if (tab === 'ledger') renderLedger();
+    if (tab === 'cards') renderCards();
+    if (tab === 'worth') renderWorth();
+  }
+
+  // Navigation & Quick Leaks
+  document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('.quick-leak').forEach(b => b.addEventListener('click', () => {
+    const amt = Number(b.dataset.qamt);
+    state.transactions.unshift({ id: 'tx-' + Date.now(), merchant: b.dataset.qname, category: b.dataset.qcat, date: '06 Dec', account: 'Slice UPI ••9104', sources: ['Slice'], amount: amt, scope: 'SINGLE', yourShare: amt, friends: '', settledAmount: 0 });
+    save();
+    renderToday();
+    renderLedger();
+    showToast(`Logged ${b.dataset.qname} (-${fmt(amt)})`);
+  }));
+
+  // Modals & Forms
+  document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => toggleModal(b.dataset.closeModal, false)));
+  ['tx-modal', 'split-modal', 'card-modal', 'bill-modal', 'goal-modal', 'asset-modal', 'theme-modal', 'notif-modal'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('click', (e) => { if (e.target === el) toggleModal(id, false); });
+  });
+
+  document.getElementById('btn-open-add-tx').addEventListener('click', () => {
+    document.getElementById('form-tx-id').value = '';
+    document.getElementById('form-new-fields').classList.remove('hidden');
+    document.getElementById('form-existing-summary').classList.add('hidden');
+    document.getElementById('tx-form').reset();
+    toggleModal('tx-modal', true);
+  });
+  document.getElementById('btn-open-split-modal').addEventListener('click', () => toggleModal('split-modal', true));
+  document.getElementById('btn-open-card-modal').addEventListener('click', () => toggleModal('card-modal', true));
+  document.getElementById('btn-open-bill-modal').addEventListener('click', () => toggleModal('bill-modal', true));
+  document.getElementById('btn-open-goal-modal').addEventListener('click', () => toggleModal('goal-modal', true));
+  document.getElementById('btn-add-asset').addEventListener('click', () => toggleModal('asset-modal', true));
+  document.getElementById('btn-toggle-privacy').addEventListener('click', () => {
+    const p = document.documentElement.getAttribute('data-privacy') === '1';
+    document.documentElement.setAttribute('data-privacy', p ? '0' : '1');
+    showToast(p ? 'Amounts visible' : 'Privacy mode on');
+  });
+
+  document.querySelectorAll('.pick-scope-btn').forEach(btn => btn.addEventListener('click', () => {
+    state.modalScope = btn.dataset.pickScope;
+    document.querySelectorAll('.pick-scope-btn').forEach(b => {
+      b.className = b.dataset.pickScope === state.modalScope ? 'pick-scope-btn py-2 rounded-full text-xs glass-active-pill' : 'pick-scope-btn py-2 rounded-full text-xs glass-subtle text-white/75';
+    });
+    document.getElementById('group-split-fields').classList.toggle('hidden', state.modalScope !== 'GROUP');
+  }));
+
+  document.getElementById('tx-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('form-tx-id').value;
+    const scope = state.modalScope;
+    if (id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (tx) {
+        tx.scope = scope;
+        tx.category = document.getElementById('form-category').value;
+        tx.yourShare = scope === 'GROUP' ? Number(document.getElementById('form-your-share').value || tx.amount / 2) : (scope === 'SINGLE' ? tx.amount : 0);
+        tx.friends = scope === 'GROUP' ? (document.getElementById('form-friends').value.trim() || 'Friends') : '';
+      }
+    } else {
+      const m = document.getElementById('form-merchant').value.trim();
+      const amt = Number(document.getElementById('form-amount').value || 0);
+      const src = document.getElementById('form-source').value;
+      const share = scope === 'GROUP' ? Number(document.getElementById('form-your-share').value || amt / 2) : (scope === 'SINGLE' ? amt : 0);
+      state.transactions.unshift({ id: 'tx-' + Date.now(), merchant: m, category: document.getElementById('form-category').value, date: '06 Dec', account: src, sources: [src], amount: amt, scope, yourShare: share, friends: document.getElementById('form-friends').value.trim(), settledAmount: 0 });
+    }
+    save();
+    toggleModal('tx-modal', false);
+    renderToday();
+    renderLedger();
+    showToast('Saved transfer');
+  });
+
+  document.getElementById('split-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.salary = Math.max(1000, Number(document.getElementById('sal-input').value || 50000));
+    state.pctSavings = Math.min(80, Math.max(0, Number(document.getElementById('sal-sav').value || 30)));
+    state.pctBills = Math.min(100 - state.pctSavings, Math.max(0, Number(document.getElementById('sal-bil').value || 40)));
+    save();
+    toggleModal('split-modal', false);
+    renderToday();
+    showToast('Salary split in one tap');
+  });
+
+  // Ledger Filters & Actions
+  document.querySelectorAll('.scope-filter').forEach(b => b.addEventListener('click', () => {
+    state.scopeFilter = b.dataset.scope;
+    document.querySelectorAll('.scope-filter').forEach(x => { x.className = x.dataset.scope === state.scopeFilter ? 'scope-filter px-3 py-1 rounded-full text-xs font-semibold glass-active-pill' : 'scope-filter px-3 py-1 rounded-full text-xs font-medium glass-subtle text-white/75'; });
+    renderLedger();
+  }));
+  document.getElementById('tx-search').addEventListener('input', (e) => { state.searchQuery = e.target.value; renderLedger(); });
+  document.getElementById('source-filter').addEventListener('change', (e) => { state.sourceFilter = e.target.value; renderLedger(); });
+
+  document.getElementById('transaction-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const tx = state.transactions.find(t => t.id === btn.dataset.id);
+    if (!tx) return;
+    if (btn.dataset.act === 'settle') {
+      tx.settledAmount = tx.amount - tx.yourShare;
+      save(); renderLedger(); renderToday();
+      showToast('Settled group split');
+    } else if (btn.dataset.act === 'del') {
+      const idx = state.transactions.indexOf(tx);
+      lastDeleted = { tx, idx };
+      state.transactions.splice(idx, 1);
+      save(); renderLedger(); renderToday();
+      showToast('Deleted transfer', () => { if (lastDeleted) { state.transactions.splice(lastDeleted.idx, 0, lastDeleted.tx); save(); renderLedger(); renderToday(); } });
+    } else if (btn.dataset.act === 'edit') {
+      document.getElementById('form-tx-id').value = tx.id;
+      document.getElementById('form-new-fields').classList.add('hidden');
+      document.getElementById('form-existing-summary').classList.remove('hidden');
+      document.getElementById('form-existing-summary').textContent = `${tx.merchant} · ${fmt(tx.amount)}`;
+      toggleModal('tx-modal', true);
+    }
+  });
+
+  // Who Owes You + UPI Deep Link
+  document.getElementById('btn-who-owes').addEventListener('click', () => {
+    const d = document.getElementById('who-owes-drawer');
+    if (!d.classList.contains('hidden')) { d.classList.add('hidden'); return; }
+    const upi = getSavedUpi();
+    const open = state.transactions.filter(t => t.scope === 'GROUP' && (t.amount - t.yourShare - t.settledAmount) > 0);
+    d.innerHTML = `<div class="w-full flex gap-2 pb-2 border-b border-white/10"><input id="my-upi-in" value="${upi}" placeholder="Your UPI ID (e.g. surya@slice)" class="flex-1 border border-white/15 bg-black/35 text-white rounded-full px-3 py-1 text-xs mono" /><button id="btn-save-upi" class="btn-lime px-3 py-1 rounded-full text-[11px]">Save</button></div>` +
+      (open.map(t => {
+        const rem = t.amount - t.yourShare - t.settledAmount;
+        const link = upi ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=Personal%20CFO&am=${rem}&cu=INR` : '';
+        return `<div class="w-full flex justify-between items-center pt-1"><span>${t.friends || 'Friend'}: <strong class="text-emerald-300 mono">${fmt(rem)}</strong> (${t.merchant})</span>${link ? `<a href="${link}" class="btn-lime px-2.5 py-0.5 rounded-full text-[10px]">Pay UPI</a>` : ''}</div>`;
+      }).join('') || '<span class="text-white/55">All settled!</span>');
+    d.classList.remove('hidden');
+  });
+  document.getElementById('who-owes-drawer').addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'btn-save-upi') {
+      try { localStorage.setItem('personal_cfo_upi', document.getElementById('my-upi-in').value.trim()); } catch (_) {}
+      document.getElementById('btn-who-owes').click();
+      document.getElementById('btn-who-owes').click();
+      showToast('Saved UPI ID');
+    }
+  });
+
+  // Export CSV
+  document.getElementById('btn-export-csv').addEventListener('click', () => {
+    const csv = ['Date,Merchant,Amount,Scope,YourShare'].concat(state.transactions.map(t => `${t.date},"${t.merchant}",${t.amount},${t.scope},${t.yourShare}`)).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'personal-cfo-ledger.csv';
+    a.click();
+    showToast('Exported CSV');
+  });
+
+  // Cards, Bills, Goals, Assets Forms
+  document.getElementById('credit-cards-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-pay-card]');
+    if (!b) return;
+    const c = state.cards.find(x => x.id === b.dataset.payCard);
+    if (!c || c.paid) return;
+    c.paid = true;
+    if (state.assetsPersonal[0]) state.assetsPersonal[0].value = Math.max(0, state.assetsPersonal[0].value - c.billedDue);
+    state.transactions.unshift({ id: 'tx-' + Date.now(), merchant: `${c.name} Bill`, category: 'Transfer', date: '06 Dec', account: 'Slice SFB', sources: ['Slice', 'AA'], amount: c.billedDue, scope: 'SELF_TRANSFER', yourShare: 0, friends: '', settledAmount: 0 });
+    save(); renderCards(); showToast('Card paid (Self-Transfer)');
+  });
+  document.getElementById('bills-list').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-toggle-bill]');
+    if (!b) return;
+    const bill = state.bills.find(x => x.id === b.dataset.toggleBill);
+    if (bill) { bill.paid = !bill.paid; save(); renderCards(); }
+  });
+  document.getElementById('goals-list').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-add-goal]');
+    if (!b) return;
+    const g = state.goals.find(x => x.id === b.dataset.addGoal);
+    if (g) { g.saved = Math.min(g.target, g.saved + 1000); save(); renderWorth(); showToast('+₹1,000 to ' + g.name); }
+  });
+  document.getElementById('card-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.cards.push({ id: 'cc-' + Date.now(), name: document.getElementById('c-name').value, last4: document.getElementById('c-last4').value, styleClass: 'card-hdfc', limit: Number(document.getElementById('c-limit').value), billedDue: Number(document.getElementById('c-billed').value || 0), unbilled: 0, dueDate: document.getElementById('c-due').value || '05 Next Mo', paid: false });
+    save(); toggleModal('card-modal', false); renderCards();
+  });
+  document.getElementById('bill-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.bills.push({ id: 'b-' + Date.now(), name: document.getElementById('b-name').value, amount: Number(document.getElementById('b-amt').value), due: document.getElementById('b-due').value, paid: false });
+    save(); toggleModal('bill-modal', false); renderCards();
+  });
+  document.getElementById('goal-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.goals.push({ id: 'g-' + Date.now(), name: document.getElementById('g-name').value, target: Number(document.getElementById('g-target').value), saved: 0 });
+    save(); toggleModal('goal-modal', false); renderWorth();
+  });
+  document.getElementById('asset-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const item = { name: document.getElementById('a-name').value, value: Number(document.getElementById('a-val').value) };
+    if (document.getElementById('a-type').value === 'asset') state.assetsPersonal.push(item); else state.liabilities.push(item);
+    save(); toggleModal('asset-modal', false); renderWorth();
+  });
+  document.getElementById('nw-mode-personal').addEventListener('click', () => { state.nwMode = 'personal'; renderWorth(); });
+  document.getElementById('nw-mode-family').addEventListener('click', () => { state.nwMode = 'family'; renderWorth(); });
+
+  // Sync Tools
+  document.getElementById('btn-scan-gmail-cards').addEventListener('click', () => {
+    if (!state.cards.some(c => c.last4 === '3319')) {
+      state.cards.push({ id: 'cc-' + Date.now(), name: 'ICICI Amazon Pay', last4: '3319', styleClass: 'card-icici', limit: 200000, billedDue: 4120, unbilled: 0, dueDate: '12 Dec', paid: false });
+      save();
+      document.getElementById('cc-discover-log').innerHTML = '<span class="text-emerald-300">Discovered ICICI Amazon Pay ••3319.</span>';
+      showToast('Added ICICI Amazon Pay');
+    } else { showToast('Cards already synced'); }
+  });
+  document.getElementById('btn-parse-cc-stmt').addEventListener('click', () => {
+    const raw = document.getElementById('raw-cc-stmt').value.trim();
+    if (!raw) return;
+    const l4 = (raw.match(/\*\*(\d{4})/) || [])[1] || '0000';
+    const due = Number(((raw.match(/Due\s*(?:Rs\.?|INR)?\s*([\d,]+)/i) || [])[1] || '0').replace(/,/g, ''));
+    const lim = Number(((raw.match(/Limit\s*(?:Rs\.?|INR)?\s*([\d,]+)/i) || [])[1] || '150000').replace(/,/g, ''));
+    state.cards.push({ id: 'cc-' + Date.now(), name: raw.split(/\*\*|Due/i)[0].trim() || 'Card', last4: l4, styleClass: 'card-hdfc', limit: lim, billedDue: due, unbilled: 0, dueDate: '05 Next Mo', paid: due === 0 });
+    save(); document.getElementById('raw-cc-stmt').value = ''; showToast('Extracted card ••' + l4);
+  });
+  document.getElementById('input-import-splitwise').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { showToast('Splitwise file parsed'); };
+    r.readAsText(f);
+  });
+  document.getElementById('btn-scan-split-history').addEventListener('click', () => {
+    const cands = state.transactions.filter(t => (t.scope === 'SINGLE' || t.scope === 'PENDING') && t.amount >= 500).slice(0, 3);
+    document.getElementById('split-scan-results').innerHTML = cands.map(t => `<div class="glass-subtle p-2 rounded-xl flex justify-between"><span>${t.merchant} (${fmt(t.amount)})</span><button data-conv="${t.id}" class="btn-lime px-2 py-0.5 rounded-full text-[10px]">Split 50/50</button></div>`).join('') || '<span class="text-white/50">No candidates found.</span>';
+  });
+  document.getElementById('split-scan-results').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-conv]'); if (!b) return;
+    const tx = state.transactions.find(t => t.id === b.dataset.conv);
+    if (tx) { tx.scope = 'GROUP'; tx.yourShare = Math.round(tx.amount / 2); tx.friends = '50/50 Split'; save(); renderLedger(); document.getElementById('btn-scan-split-history').click(); showToast('Converted to Group Split'); }
+  });
+  state.notifications = state.notifications || [];
+  state.connectors = state.connectors || { aa: true, slice: true, sms: true, gmail: true };
+
+  function pushNotification(title, body, type = 'info', actionData = null) {
+    if (state.notifications.some(n => n.title === title && n.body === body)) return;
+    state.notifications.unshift({ id: 'n-' + Date.now() + Math.random(), title, body, type, actionData, read: false });
+    save();
+    renderNotifBadge();
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Personal CFO: ' + title, { body });
+      }
+    } catch (_) {}
+  }
+
+  function renderNotifBadge() {
+    const unread = state.notifications.filter(n => !n.read).length;
+    const b = document.getElementById('notif-badge');
+    if (!b) return;
+    b.textContent = String(unread);
+    b.classList.toggle('hidden', unread === 0);
+  }
+
+  function runOneClickSync() {
+    const mailStream = [
+      { merchant: 'PVR: Palazzo IMAX', amount: 1180, category: 'Entertainment', account: 'HDFC ••4821', source: 'Email', date: '06 Dec' },
+      { merchant: 'Swiggy Instamart', amount: 485, category: 'Groceries', account: 'Slice UPI ••9104', source: 'Email', date: '06 Dec' },
+      { merchant: 'Vettri Theatres', amount: 960, category: 'Entertainment', account: 'Slice UPI ••9104', source: 'Email', date: '05 Dec' }
+    ];
+    const smsStream = [
+      { raw: 'Rs. 485.00 debited from **9104 via Slice UPI to Swiggy Instamart on 06-12-26.' },
+      { raw: 'Rs. 165.00 debited from **9104 via Slice UPI to FoodBook (Ford GTBC) on 06-12-26.' },
+      { raw: 'Alert: INR 320.00 spent on HDFC Card **4821 at Uber Auto on 06-12-26.' },
+      { raw: '491022 is your OTP for Slice login. Do not share.' }
+    ];
+
+    let added = 0, deduped = 0, otps = 0;
+
+    // 1. Ingest Mails (if Gmail connected)
+    if (state.connectors.gmail) {
+      mailStream.forEach(m => {
+        const hit = state.transactions.find(t => t.amount === m.amount && t.merchant.toLowerCase().includes(m.merchant.toLowerCase().split(' ')[0]));
+        if (hit) {
+          if (!hit.sources.includes('Email')) hit.sources.push('Email');
+          deduped++;
+        } else {
+          state.transactions.unshift({ id: 'tx-' + Date.now() + Math.random(), merchant: m.merchant, category: m.category, date: m.date, account: m.account, sources: ['Email'], amount: m.amount, scope: 'PENDING', yourShare: m.amount, friends: '', settledAmount: 0 });
+          added++;
+        }
+      });
+    }
+
+    // 2. Ingest SMS (if SMS connected, dropping OTPs & deduplicating against Mails + Ledger)
+    if (state.connectors.sms) {
+      smsStream.forEach(s => {
+        if (/\bOTP\b/i.test(s.raw)) { otps++; return; }
+        const amt = Number(((s.raw.match(/(?:Rs\.?|INR)\s*([\d,]+)/i) || [])[1] || '0').replace(/,/g, ''));
+        const merch = ((s.raw.match(/(?:to|at)\s+([A-Za-z0-9 ():&._-]+?)(?:\s+on|\.|$)/i) || [])[1] || '').trim();
+        const isSlice = /slice/i.test(s.raw);
+        if (!amt || !merch) return;
+        const hit = state.transactions.find(t => t.amount === amt && (t.merchant.toLowerCase().includes(merch.toLowerCase().split(' ')[0]) || merch.toLowerCase().includes(t.merchant.toLowerCase().split(' ')[0])));
+        if (hit) {
+          if (!hit.sources.includes('SMS')) hit.sources.push('SMS');
+          if (isSlice && !hit.sources.includes('Slice')) hit.sources.push('Slice');
+          deduped++;
+        } else {
+          state.transactions.unshift({ id: 'tx-' + Date.now() + Math.random(), merchant: merch, category: 'Dining', date: '06 Dec', account: isSlice ? 'Slice UPI ••9104' : 'HDFC ••4821', sources: isSlice ? ['Slice', 'SMS'] : ['SMS'], amount: amt, scope: 'PENDING', yourShare: amt, friends: '', settledAmount: 0 });
+          added++;
+        }
+      });
+    }
+
+    save();
+    renderToday();
+    renderLedger();
+    refreshSmartAlerts();
+    const summary = `${added} new · ${deduped} deduplicated · ${otps} OTP dropped`;
+    const sumEl = document.getElementById('one-sync-summary');
+    if (sumEl) sumEl.textContent = 'Last sync: ' + summary;
+    showToast('Synced: ' + summary);
+  }
+
+  document.getElementById('btn-one-click-sync').addEventListener('click', runOneClickSync);
+  document.getElementById('btn-sync-all-hub').addEventListener('click', runOneClickSync);
+
+  function refreshSmartAlerts() {
+    // 1. Due Bills
+    state.bills.filter(b => !b.paid).forEach(b => {
+      pushNotification(`Bill Due: ${b.name}`, `${fmt(b.amount)} · ${b.due}`, 'warn');
+    });
+    // 2. Daily limit check
+    const pctSpend = Math.max(0, 100 - state.pctSavings - state.pctBills);
+    const spd = Math.round(state.salary * pctSpend / 100);
+    const dailyLimit = Math.max(100, Math.round(spd / state.daysLeft));
+    const todaySpent = state.transactions.filter(t => t.date === '06 Dec').reduce((s, t) => s + (t.scope === 'SELF_TRANSFER' ? 0 : t.yourShare), 0);
+    if (todaySpent > dailyLimit) {
+      pushNotification('Daily Limit Exceeded', `Spent ${fmt(todaySpent)} vs ${fmt(dailyLimit)} limit today.`, 'danger');
+    }
+    // 3. Pending tag
+    const pend = state.transactions.filter(t => t.scope === 'PENDING').length;
+    if (pend > 0) {
+      pushNotification(`${pend} Transfer Needs Tag`, 'Tag Single vs. Group in Ledger to keep net spend accurate.', 'info');
+    }
+    renderNotifBadge();
+  }
+
+  function renderNotifModal() {
+    const list = document.getElementById('notif-list');
+    if (!state.notifications.length) {
+      list.innerHTML = '<div class="py-8 text-center text-white/50">All caught up — zero alerts.</div>';
+      return;
+    }
+    list.innerHTML = state.notifications.map(n => {
+      const cls = n.type === 'danger' ? 'border-rose-400/30 bg-rose-500/10' : n.type === 'warn' ? 'border-amber-400/30 bg-amber-500/10' : 'border-white/10 bg-white/5';
+      const actBtn = n.actionData ? `<button data-log-missing='${JSON.stringify(n.actionData)}' class="btn-lime px-2.5 py-1 rounded-full text-[10px] shrink-0">Log &amp; Tag</button>` : '';
+      return `<div class="p-3.5 rounded-2xl border ${cls} flex items-center justify-between gap-2">
+        <div><div class="font-semibold text-white">${n.title}</div><div class="text-white/65 mt-0.5">${n.body}</div></div>
+        ${actBtn}
+      </div>`;
+    }).join('');
+    state.notifications.forEach(n => n.read = true);
+    save();
+    renderNotifBadge();
+  }
+
+  document.getElementById('btn-open-notifs').addEventListener('click', () => { renderNotifModal(); toggleModal('notif-modal', true); });
+  document.getElementById('btn-clear-notifs').addEventListener('click', () => { state.notifications = []; save(); renderNotifModal(); });
+  document.getElementById('notif-list').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-log-missing]');
+    if (!b) return;
+    const item = JSON.parse(b.dataset.logMissing);
+    toggleModal('notif-modal', false);
+    document.getElementById('form-tx-id').value = '';
+    document.getElementById('form-new-fields').classList.remove('hidden');
+    document.getElementById('form-existing-summary').classList.add('hidden');
+    document.getElementById('form-merchant').value = item.merchant;
+    document.getElementById('form-amount').value = item.amount;
+    document.getElementById('form-source').value = item.source;
+    toggleModal('tx-modal', true);
+  });
+
+  document.getElementById('btn-enable-push').addEventListener('click', () => {
+    if (!('Notification' in window)) { showToast('In-app alerts active'); return; }
+    Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Push notifications enabled!' : 'In-app alerts active')).catch(() => showToast('In-app alerts active'));
+  });
+  document.getElementById('btn-test-notif').addEventListener('click', () => {
+    pushNotification('Test Alert', 'Daily limit & bill reminders are working.', 'info');
+    showToast('Sent test alert — check bell icon');
+  });
+
+  ['aa', 'slice', 'sms', 'gmail'].forEach(k => {
+    const btn = document.getElementById('conn-' + k);
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      state.connectors[k] = !state.connectors[k];
+      document.getElementById('dot-' + k).className = 'w-2 h-2 rounded-full ' + (state.connectors[k] ? 'bg-emerald-400' : 'bg-slate-600');
+      save();
+      showToast(`${k.toUpperCase()} ${state.connectors[k] ? 'connected' : 'paused'}`);
+    });
+  });
+
+  document.querySelectorAll('.sms-sample').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.smsSample;
+    document.getElementById('raw-sms-input').value = t === 'slice'
+      ? 'Rs. 1,850.00 debited from a/c **9104 via Slice UPI to Zomato on 06-12-26.'
+      : t === 'hdfc'
+        ? 'Alert: INR 1,180.00 spent on HDFC Card **4821 at PVR: Palazzo IMAX on 06-12-26.'
+        : '482910 is your OTP for Slice login. Do not share.';
+  }));
+
+  function runReconciliation() {
+    const feed = [
+      { merchant: 'Swiggy', amount: 450, account: 'Slice SFB ••9104', source: 'AA' },
+      { merchant: 'FoodBook (Ford GTBC)', amount: 165, account: 'Slice UPI ••9104', source: 'AA' }
+    ];
+    let matched = 0;
+    const missing = [];
+    feed.forEach(f => {
+      const hit = state.transactions.find(t => t.amount === f.amount && t.merchant.toLowerCase().includes(f.merchant.toLowerCase().split(' ')[0]));
+      if (hit) { if (!hit.sources.includes(f.source)) hit.sources.push(f.source); matched++; }
+      else { missing.push(f); }
+    });
+    const box = document.getElementById('reconcile-status');
+    box.classList.remove('hidden');
+    if (missing.length === 0) {
+      box.innerHTML = `<span class="text-emerald-300">All ${matched} bank/card entries reconciled.</span>`;
+      showToast('Reconciliation complete — 0 missing');
+    } else {
+      box.innerHTML = `<div class="text-amber-300">${matched} matched · ${missing.length} missing from Ledger:</div>` +
+        missing.map(m => `<div class="flex justify-between items-center pt-1"><span>${m.merchant} (${fmt(m.amount)})</span><button data-rec-add='${JSON.stringify(m)}' class="btn-lime px-2.5 py-0.5 rounded-full text-[10px]">Log &amp; Tag</button></div>`).join('');
+      missing.forEach(m => pushNotification('Unreconciled Debit', `${m.merchant} ${fmt(m.amount)} (${m.account}) missing from Ledger.`, 'warn', m));
+      showToast(`${missing.length} unreconciled debit(s) — alert sent`);
+    }
+    save(); renderLedger();
+  }
+
+  document.getElementById('btn-run-reconcile').addEventListener('click', runReconciliation);
+  document.getElementById('reconcile-status').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-rec-add]');
+    if (!b) return;
+    const item = JSON.parse(b.dataset.recAdd);
+    document.getElementById('form-tx-id').value = '';
+    document.getElementById('form-new-fields').classList.remove('hidden');
+    document.getElementById('form-existing-summary').classList.add('hidden');
+    document.getElementById('form-merchant').value = item.merchant;
+    document.getElementById('form-amount').value = item.amount;
+    document.getElementById('form-source').value = item.source;
+    toggleModal('tx-modal', true);
+  });
+
+  document.getElementById('btn-parse-sms').addEventListener('click', () => {
+    const raw = document.getElementById('raw-sms-input').value;
+    const out = document.getElementById('parsed-sms-output');
+    if (/\bOTP\b/i.test(raw)) { out.textContent = 'DROPPED OTP IN MEMORY (Play Store compliant)'; showToast('OTP dropped'); return; }
+    const amt = Number(((raw.match(/(?:Rs\.?|INR)\s*([\d,]+)/i) || [])[1] || '500').replace(/,/g, ''));
+    const merch = ((raw.match(/(?:to|at)\s+([A-Za-z0-9 :&._-]+?)(?:\s+on|\.|$)/i) || [])[1] || 'Merchant').trim();
+    const isSlice = /slice/i.test(raw);
+    const dup = state.transactions.find(t => t.amount === amt && (t.merchant.toLowerCase().includes(merch.toLowerCase()) || merch.toLowerCase().includes(t.merchant.toLowerCase())));
+    if (dup) {
+      if (!dup.sources.includes('SMS')) dup.sources.push('SMS');
+      save(); renderLedger();
+      out.textContent = `DEDUPLICATED: Merged SMS into existing "${dup.merchant}" (${fmt(amt)})`;
+      showToast('Deduplicated — merged with existing entry');
+      return;
+    }
+    state.transactions.unshift({ id: 'tx-' + Date.now(), merchant: merch, category: 'Dining', date: '06 Dec', account: isSlice ? 'Slice UPI' : 'Card SMS', sources: isSlice ? ['Slice', 'SMS'] : ['SMS'], amount: amt, scope: 'PENDING', yourShare: amt, friends: '', settledAmount: 0 });
+    save(); renderLedger(); renderToday(); refreshSmartAlerts();
+    out.textContent = `PARSED & ADDED: ${merch} (${fmt(amt)}) — tagged PENDING`;
+    showToast('New SMS transfer pushed to Ledger');
+  });
+
+  // Twice-daily auto-check while open
+  setInterval(() => {
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    if ((hhmm === document.getElementById('sync-time-1').value || hhmm === document.getElementById('sync-time-2').value) && now.getSeconds() < 10) {
+      runReconciliation();
+    }
+  }, 10000);
+  document.getElementById('input-import-csv').addEventListener('change', (e) => { if (e.target.files[0]) showToast('CSV imported'); });
+  document.getElementById('btn-backup-json').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+    a.download = 'personal-cfo-backup.json';
+    a.click();
+  });
+  document.getElementById('btn-reset-demo').addEventListener('click', () => { try { localStorage.removeItem('personal_cfo_merged_v1'); } catch (_) {} location.reload(); });
+
+  // 15 Themes & 20 Fonts
+  const THEMES = [
+    { id: 'leakproof', name: 'Leakproof Lime', mode: 'dark', bg: '#07090C', grad: 'radial-gradient(circle at 15% 10%, rgba(163,230,53,0.14), transparent 45%)', acc: '#A3E635', sw: '#A3E635' },
+    { id: 'obsidian', name: 'Obsidian Glass', mode: 'dark', bg: '#05070D', grad: 'radial-gradient(circle at 15% 15%, rgba(79,70,229,0.25), transparent 55%)', acc: '#818CF8', sw: '#1E1B4B' },
+    { id: 'emerald', name: 'Emerald Matrix', mode: 'dark', bg: '#031A12', grad: 'linear-gradient(135deg, #022C22 0%, #031A12 100%)', acc: '#34D399', sw: '#059669' },
+    { id: 'slice', name: 'Slice Neon', mode: 'dark', bg: '#1A0733', grad: 'linear-gradient(135deg, #2E1065 0%, #500724 100%)', acc: '#E879F9', sw: '#A855F7' },
+    { id: 'cobalt', name: 'Deep Ocean', mode: 'dark', bg: '#061530', grad: 'linear-gradient(135deg, #0C2461 0%, #083344 100%)', acc: '#38BDF8', sw: '#2563EB' },
+    { id: 'rose', name: 'Velvet Rose', mode: 'dark', bg: '#260814', grad: 'linear-gradient(135deg, #4C0519 0%, #3B0764 100%)', acc: '#FB7185', sw: '#E11D48' },
+    { id: 'gold', name: 'Royal Gold', mode: 'dark', bg: '#1F1404', grad: 'linear-gradient(135deg, #451A03 0%, #1F1404 100%)', acc: '#FBBF24', sw: '#D97706' },
+    { id: 'cyber', name: 'Cyber Cyan', mode: 'dark', bg: '#041E26', grad: 'linear-gradient(135deg, #083344 0%, #0F172A 100%)', acc: '#22D3EE', sw: '#06B6D4' },
+    { id: 'crimson', name: 'Crimson Lava', mode: 'dark', bg: '#240707', grad: 'linear-gradient(135deg, #450A0A 0%, #431407 100%)', acc: '#F87171', sw: '#DC2626' },
+    { id: 'slate', name: 'Steel Slate', mode: 'dark', bg: '#161E2E', grad: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)', acc: '#94A3B8', sw: '#475569' },
+    { id: 'mono', name: 'Pitch Black', mode: 'dark', bg: '#000000', grad: 'none', acc: '#FFFFFF', sw: '#000000' },
+    { id: 'frost', name: 'Frost White (Light)', mode: 'light', bg: '#F1F5F9', grad: 'linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 100%)', acc: '#A3E635', sw: '#FFFFFF' },
+    { id: 'mist', name: 'Sky Ice (Light)', mode: 'light', bg: '#E0F2FE', grad: 'linear-gradient(135deg, #F0F9FF 0%, #BAE6FD 100%)', acc: '#38BDF8', sw: '#7DD3FC' },
+    { id: 'sage', name: 'Mint Sage (Light)', mode: 'light', bg: '#DCFCE7', grad: 'linear-gradient(135deg, #F0FDF4 0%, #BBF7D0 100%)', acc: '#34D399', sw: '#86EFAC' },
+    { id: 'sand', name: 'Warm Sand (Light)', mode: 'light', bg: '#FEF3C7', grad: 'linear-gradient(135deg, #FFFBEB 0%, #FDE68A 100%)', acc: '#FBBF24', sw: '#FDE68A' }
+  ];
+  const FONTS = ['Geist', 'Space Grotesk', 'Syne', 'Unbounded', 'Playfair Display', 'Fraunces', 'Instrument Serif', 'Lora', 'Cormorant Garamond', 'Bebas Neue', 'Righteous', 'Archivo Black', 'Bricolage Grotesque', 'Fredoka', 'Quicksand', 'Comfortaa', 'JetBrains Mono', 'Space Mono', 'Fira Code', 'VT323'];
+  let curTheme = 'leakproof', curFont = 'Geist';
+
+  function applyApp(tid, fname) {
+    const t = THEMES.find(x => x.id === tid) || THEMES[0];
+    curTheme = t.id; curFont = fname || 'Geist';
+    const r = document.documentElement;
+    r.setAttribute('data-mode', t.mode);
+    r.style.setProperty('--bg-canvas', t.bg);
+    r.style.setProperty('--bg-gradient', t.grad);
+    r.style.setProperty('--accent-lime', t.acc);
+    r.style.setProperty('--app-font', `'${curFont}'`);
+    Chart.defaults.color = t.mode === 'light' ? '#334155' : 'rgba(248,250,252,0.7)';
+    if (state.activeTab === 'worth') renderWorth();
+    try { localStorage.setItem('pcfo_appearance', JSON.stringify({ tid: curTheme, font: curFont })); } catch (_) {}
+    document.getElementById('theme-grid').innerHTML = THEMES.map(x => `<button type="button" data-tid="${x.id}" class="flex items-center gap-2 p-2.5 rounded-2xl text-xs ${x.id === curTheme ? 'glass-active-pill' : 'glass-subtle text-white/80'}"><span class="w-3.5 h-3.5 rounded-full border border-white/30" style="background:${x.sw}"></span><span class="truncate">${x.name}</span></button>`).join('');
+    document.getElementById('font-grid').innerHTML = FONTS.map(f => `<button type="button" data-fname="${f}" style="font-family:'${f}',sans-serif" class="p-2.5 rounded-2xl text-xs truncate ${f === curFont ? 'glass-active-pill' : 'glass-subtle text-white/80'}">${f}</button>`).join('');
+  }
+
+  document.getElementById('btn-open-theme').addEventListener('click', () => { applyApp(curTheme, curFont); toggleModal('theme-modal', true); });
+  document.getElementById('theme-grid').addEventListener('click', (e) => { const b = e.target.closest('button[data-tid]'); if (b) applyApp(b.dataset.tid, curFont); });
+  document.getElementById('font-grid').addEventListener('click', (e) => { const b = e.target.closest('button[data-fname]'); if (b) applyApp(curTheme, b.dataset.fname); });
+
+  load();
+  try { const a = JSON.parse(localStorage.getItem('pcfo_appearance') || '{}'); applyApp(a.tid || 'leakproof', a.font || 'Geist'); } catch (_) { applyApp('leakproof', 'Geist'); }
+  renderToday();
+  renderLedger();
+  refreshSmartAlerts();
+  lucide.createIcons();
+})();
+</script>
+</body>
+</html>
